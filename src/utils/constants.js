@@ -14,7 +14,7 @@ export const TEAM_CONFIG = {
     countClass: 'count-outsider',
     tabActive: 'active-outsider',
     badgeClass: 'badge-outsider',
-    color: '#10b981',
+    color: '#14b8a6',
   },
   minion: {
     label: 'Minions',
@@ -22,7 +22,7 @@ export const TEAM_CONFIG = {
     countClass: 'count-minion',
     tabActive: 'active-minion',
     badgeClass: 'badge-minion',
-    color: '#ef4444',
+    color: '#f59e0b',
   },
   demon: {
     label: 'Demons',

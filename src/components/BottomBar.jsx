@@ -1,7 +1,12 @@
+'use client'
 import { useState, useCallback } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import { exportScriptPDF } from '../utils/exportPDF'
+import { setAnalysis, setAnalysisError, clearAnalysis } from '../store/analysisSlice'
 
-export default function BottomBar({ script, onAnalysis }) {
+export default function BottomBar() {
+  const dispatch = useDispatch()
+  const script = useSelector((s) => s.script)
   const [loading, setLoading] = useState(false)
   const [exportLoading, setExportLoading] = useState(false)
 
@@ -9,7 +14,7 @@ export default function BottomBar({ script, onAnalysis }) {
     if (!script.length) return
 
     setLoading(true)
-    onAnalysis('', '')
+    dispatch(clearAnalysis())
 
     try {
       const res = await fetch('/api/analyse', {
@@ -21,24 +26,22 @@ export default function BottomBar({ script, onAnalysis }) {
       const data = await res.json()
 
       if (!res.ok) {
-        onAnalysis('', data.error || 'Server error.')
+        dispatch(setAnalysisError(data.error || 'Server error.'))
       } else {
-        onAnalysis(data.analysis, '')
+        dispatch(setAnalysis(data.analysis))
       }
-    } catch (err) {
-      onAnalysis('', 'Could not reach analysis server. Are you running via `vercel dev`?')
+    } catch {
+      dispatch(setAnalysisError('Could not reach analysis server. Are you running via `vercel dev`?'))
     } finally {
       setLoading(false)
     }
-  }, [script, onAnalysis])
+  }, [script, dispatch])
 
   const handleExport = useCallback(() => {
     if (!script.length) return
     setExportLoading(true)
-    setTimeout(() => {
-      exportScriptPDF(script)
-      setExportLoading(false)
-    }, 100)
+    exportScriptPDF(script)
+    setExportLoading(false)
   }, [script])
 
   return (
@@ -62,7 +65,7 @@ export default function BottomBar({ script, onAnalysis }) {
           {exportLoading ? <><div className="spinner" />Exporting…</> : '📄 Export PDF'}
         </button>
 
-        <span className="ml-auto text-xs text-[var(--color-text-muted)]">
+        <span className="ml-auto text-sm font-semibold text-[var(--color-text-primary)]">
           {script.length === 0
             ? 'Add characters to get started'
             : `${script.length} character${script.length !== 1 ? 's' : ''} in script`}

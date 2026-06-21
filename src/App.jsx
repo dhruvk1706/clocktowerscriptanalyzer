@@ -1,37 +1,19 @@
-import { useState, useCallback } from 'react'
-import { useRoles } from './hooks/useRoles'
+'use client'
+import { useSelector } from 'react-redux'
 import CataloguePanel from './components/CataloguePanel'
 import ScriptPanel from './components/ScriptPanel'
 import BottomBar from './components/BottomBar'
 
 export default function App() {
-  const { roles, loading, error } = useRoles()
-  const [script, setScript] = useState([])
-  const [analysis, setAnalysis] = useState('')
-  const [analysisError, setAnalysisError] = useState('')
-
-  const handleToggle = useCallback((role) => {
-    setScript((prev) => {
-      const exists = prev.find((r) => r.id === role.id)
-      return exists ? prev.filter((r) => r.id !== role.id) : [...prev, role]
-    })
-  }, [])
-
-  const handleRemove = useCallback((role) => {
-    setScript((prev) => prev.filter((r) => r.id !== role.id))
-  }, [])
-
-  const handleAnalysis = useCallback((text, err) => {
-    setAnalysis(text)
-    setAnalysisError(err)
-  }, [])
+  const analysis = useSelector((s) => s.analysis.text)
+  const analysisError = useSelector((s) => s.analysis.error)
 
   return (
     <div className="flex flex-col h-screen overflow-hidden" style={{ background: 'var(--color-bg-deep)' }}>
 
       {/* ── Top header ─────────────────────────────────────────── */}
       <header
-        className="flex-shrink-0 flex items-center gap-4 px-6 py-3 border-b border-[var(--color-border)]"
+        className="header-gradient-border flex-shrink-0 flex items-center gap-4 px-6 py-3"
         style={{ background: 'var(--color-bg-mid)' }}
       >
         <div className="flex items-center gap-3">
@@ -65,13 +47,7 @@ export default function App() {
           className="w-[52%] flex flex-col overflow-hidden border-r border-[var(--color-border)]"
           style={{ background: 'var(--color-bg-panel)' }}
         >
-          <CataloguePanel
-            roles={roles}
-            loading={loading}
-            error={error}
-            script={script}
-            onToggle={handleToggle}
-          />
+          <CataloguePanel />
         </div>
 
         {/* Right — Script + Analysis */}
@@ -79,20 +55,15 @@ export default function App() {
           className="flex-1 flex flex-col overflow-hidden"
           style={{ background: 'var(--color-bg-panel)' }}
         >
-          <ScriptPanel script={script} onRemove={handleRemove} />
+          <ScriptPanel />
 
           {/* Inline analysis result */}
           {(analysis || analysisError) && (
-            <div className="flex-shrink-0 mx-4 mb-3 p-4 rounded-xl"
-              style={{
-                background: 'rgba(139,92,246,0.06)',
-                border: '1px solid rgba(139,92,246,0.25)',
-              }}
-            >
+            <div className="analysis-oracle flex-shrink-0 mx-4 mb-3 p-4">
               <div className="flex items-center gap-2 mb-2">
                 <span>🔮</span>
-                <h3 className="font-cinzel font-bold text-sm text-[var(--color-accent-bright)]">
-                  AI Balance Analysis
+                <h3 className="font-cinzel font-bold text-sm" style={{ color: 'var(--color-gold-light)' }}>
+                  Oracle's Reading
                 </h3>
               </div>
               {analysisError
@@ -109,10 +80,7 @@ export default function App() {
       </div>
 
       {/* ── Bottom bar ────────────────────────────────────────── */}
-      <BottomBar
-        script={script}
-        onAnalysis={handleAnalysis}
-      />
+      <BottomBar />
     </div>
   )
 }

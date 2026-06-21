@@ -1,14 +1,19 @@
 import { jsPDF } from 'jspdf'
-import { TEAM_CONFIG } from './constants'
+import { TEAM_CONFIG, TEAMS_ORDER } from './constants'
 
 export function exportScriptPDF(script, scriptName = 'My BotC Script') {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const pageW = doc.internal.pageSize.getWidth()
+  const pageH = doc.internal.pageSize.getHeight()
   const margin = 18
 
+  function fillPageBackground() {
+    doc.setFillColor(10, 8, 18)
+    doc.rect(0, 0, pageW, pageH, 'F')
+  }
+
   // ── Header ─────────────────────────────────────────────────────────
-  doc.setFillColor(10, 8, 18)
-  doc.rect(0, 0, pageW, 297, 'F')
+  fillPageBackground()
 
   // Title
   doc.setFontSize(22)
@@ -30,10 +35,9 @@ export function exportScriptPDF(script, scriptName = 'My BotC Script') {
   doc.setLineWidth(0.4)
   doc.line(margin, 46, pageW - margin, 46)
 
-  const teamOrder = ['townsfolk', 'outsider', 'minion', 'demon']
   let y = 54
 
-  teamOrder.forEach((team) => {
+  TEAMS_ORDER.forEach((team) => {
     const grouped = script.filter((r) => r.team === team)
     if (!grouped.length) return
 
@@ -47,7 +51,7 @@ export function exportScriptPDF(script, scriptName = 'My BotC Script') {
     y += 6
 
     grouped.forEach((char) => {
-      if (y > 275) { doc.addPage(); y = 20 }
+      if (y > 275) { doc.addPage(); fillPageBackground(); y = 20 }
       // Name
       doc.setFontSize(10)
       doc.setFont('helvetica', 'bold')

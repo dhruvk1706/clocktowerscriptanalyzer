@@ -1,18 +1,29 @@
-import { useState, useMemo } from 'react'
+'use client'
+import { useState, useMemo, useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import CharacterCard from './CharacterCard'
 import { TEAM_CONFIG, TEAMS_ORDER, getTeamConfig } from '../utils/constants'
+import { fetchRoles } from '../store/rolesSlice'
 
 const ALL_TABS = [
   { key: 'all', label: 'All', icon: '✦', activeClass: 'active-all' },
-  { key: 'townsfolk', label: 'Townsfolk', icon: '🏘️', activeClass: 'active-townsfolk' },
-  { key: 'outsider', label: 'Outsiders', icon: '🌙', activeClass: 'active-outsider' },
-  { key: 'minion', label: 'Minions', icon: '👿', activeClass: 'active-minion' },
-  { key: 'demon', label: 'Demons', icon: '😈', activeClass: 'active-demon' },
+  ...TEAMS_ORDER.map((key) => ({
+    key,
+    label: TEAM_CONFIG[key].label,
+    icon: TEAM_CONFIG[key].icon,
+    activeClass: TEAM_CONFIG[key].tabActive,
+  })),
 ]
 
-export default function CataloguePanel({ roles, loading, error, script, onToggle }) {
+export default function CataloguePanel() {
+  const dispatch = useDispatch()
+  const { roles, loading, error } = useSelector((s) => s.roles)
+  const script = useSelector((s) => s.script)
+
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState('all')
+
+  useEffect(() => { dispatch(fetchRoles()) }, [dispatch])
 
   const counts = useMemo(() => {
     const c = {}
@@ -32,7 +43,6 @@ export default function CataloguePanel({ roles, loading, error, script, onToggle
 
   const selectedIds = useMemo(() => new Set(script.map((r) => r.id)), [script])
 
-  // Group for "all" view
   const grouped = useMemo(() => {
     if (activeTab !== 'all') return null
     return TEAMS_ORDER.map((team) => ({
@@ -105,8 +115,11 @@ export default function CataloguePanel({ roles, loading, error, script, onToggle
         )}
 
         {error && (
-          <div className="text-center py-10">
+          <div className="text-center py-10 flex flex-col items-center gap-3">
             <p className="text-red-400 text-sm">⚠ Failed to load: {error}</p>
+            <button onClick={() => dispatch(fetchRoles())} className="btn-primary text-xs px-4 py-1.5">
+              Retry
+            </button>
           </div>
         )}
 
@@ -123,7 +136,6 @@ export default function CataloguePanel({ roles, loading, error, script, onToggle
               key={role.id}
               role={role}
               selected={selectedIds.has(role.id)}
-              onToggle={onToggle}
             />
           ))
         }
@@ -135,12 +147,14 @@ export default function CataloguePanel({ roles, loading, error, script, onToggle
               <div key={team} className="mb-4">
                 <div className="flex items-center gap-2 mb-2 sticky top-0 py-1"
                   style={{ background: 'var(--color-bg-panel)' }}>
-                  <span>{cfg.icon}</span>
-                  <span className="text-xs font-bold tracking-widest uppercase"
+                  <span className="text-[9px] opacity-40" style={{ color: cfg.color }}>✦</span>
+                  <span className="font-cinzel text-[10px] font-bold tracking-widest uppercase flex-shrink-0"
                     style={{ color: cfg.color }}>
                     {cfg.label}
                   </span>
-                  <span className="text-[10px] text-[var(--color-text-muted)]">({teamRoles.length})</span>
+                  <div className="flex-1 h-px opacity-20" style={{ background: cfg.color }} />
+                  <span className="text-[9px] opacity-40" style={{ color: cfg.color }}>✦</span>
+                  <span className="text-[10px] text-[var(--color-text-muted)]">{teamRoles.length}</span>
                 </div>
                 <div className="space-y-2">
                   {teamRoles.map((role) => (
@@ -148,7 +162,6 @@ export default function CataloguePanel({ roles, loading, error, script, onToggle
                       key={role.id}
                       role={role}
                       selected={selectedIds.has(role.id)}
-                      onToggle={onToggle}
                     />
                   ))}
                 </div>

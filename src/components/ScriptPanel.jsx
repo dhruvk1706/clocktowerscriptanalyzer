@@ -1,22 +1,28 @@
-import { useMemo } from 'react'
+'use client'
+import { useMemo, useState } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import { getTeamConfig, getTokenUrl, TEAMS_ORDER } from '../utils/constants'
+import { removeRole } from '../store/scriptSlice'
 
-function ScriptEntry({ role, onRemove }) {
+function ScriptEntry({ role }) {
+  const dispatch = useDispatch()
   const cfg = getTeamConfig(role.team)
+  const [imgFailed, setImgFailed] = useState(false)
 
   return (
     <div className="script-entry group">
       {/* Token */}
-      <div className="flex-shrink-0 w-9 h-9 rounded-full overflow-hidden bg-slate-800 border border-white/10">
-        <img
-          src={getTokenUrl(role.id)}
-          alt={role.name}
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            e.target.style.display = 'none'
-            e.target.parentElement.innerHTML = `<span class="flex items-center justify-center w-full h-full text-base">${cfg.icon}</span>`
-          }}
-        />
+      <div className="flex-shrink-0 w-9 h-9 rounded-full overflow-hidden bg-slate-800 border border-white/10 flex items-center justify-center">
+        {imgFailed ? (
+          <span className="text-base">{cfg.icon}</span>
+        ) : (
+          <img
+            src={getTokenUrl(role.id)}
+            alt={role.name}
+            className="w-full h-full object-cover"
+            onError={() => setImgFailed(true)}
+          />
+        )}
       </div>
 
       {/* Info */}
@@ -36,7 +42,7 @@ function ScriptEntry({ role, onRemove }) {
 
       {/* Remove */}
       <button
-        onClick={() => onRemove(role)}
+        onClick={() => dispatch(removeRole(role.id))}
         className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-[var(--color-text-muted)] hover:text-red-400 text-lg leading-none"
         title="Remove from script"
       >
@@ -46,7 +52,9 @@ function ScriptEntry({ role, onRemove }) {
   )
 }
 
-export default function ScriptPanel({ script, onRemove }) {
+export default function ScriptPanel() {
+  const script = useSelector((s) => s.script)
+
   const counts = useMemo(() => {
     const c = {}
     TEAMS_ORDER.forEach((t) => { c[t] = script.filter((r) => r.team === t).length })
@@ -104,16 +112,18 @@ export default function ScriptPanel({ script, onRemove }) {
               return (
                 <div key={team}>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-bold tracking-widest uppercase"
+                    <span className="text-[9px] opacity-40" style={{ color: cfg.color }}>✦</span>
+                    <span className="font-cinzel text-[10px] font-bold tracking-widest uppercase flex-shrink-0"
                       style={{ color: cfg.color }}>
-                      {cfg.icon} {cfg.label}
+                      {cfg.label}
                     </span>
-                    <div className="flex-1 h-px bg-white/5" />
-                    <span className="text-xs text-[var(--color-text-muted)]">{roles.length}</span>
+                    <div className="flex-1 h-px opacity-20" style={{ background: cfg.color }} />
+                    <span className="text-[9px] opacity-40" style={{ color: cfg.color }}>✦</span>
+                    <span className="text-[10px] text-[var(--color-text-muted)]">{roles.length}</span>
                   </div>
                   <div className="space-y-2">
                     {roles.map((role) => (
-                      <ScriptEntry key={role.id} role={role} onRemove={onRemove} />
+                      <ScriptEntry key={role.id} role={role} />
                     ))}
                   </div>
                 </div>
